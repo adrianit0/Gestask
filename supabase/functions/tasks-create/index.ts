@@ -2,7 +2,8 @@ import { errorResponse, handleOptions, jsonResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/supabase.ts";
 
 const DAILY_TICKET_TYPE = "Diaria";
-const allowedTicketTypes = ["Bug", "Feature", "Task", "Call", DAILY_TICKET_TYPE];
+const CALL_TICKET_TYPE = "Call";
+const allowedTicketTypes = ["Bug", "Feature", "Task", CALL_TICKET_TYPE, DAILY_TICKET_TYPE];
 const allowedFields = ["ticket", "assigned_date", "effort_points", "order_points", "priority", "more_info"];
 // Daily tasks are short recurring tasks: they never carry effort or order points.
 const dailyLockedFields = ["effort_points", "order_points"];
@@ -47,6 +48,17 @@ Deno.serve(async (req) => {
   }
 
   if (isDaily) payload.order_points = null;
+
+  // Calls are logged after they happen: they are born finished and pending imputation, without order points.
+  if (ticketType === CALL_TICKET_TYPE) {
+    const finishedDate = normalizeOptionalDate(body.finished_date);
+    if (finishedDate.error) return errorResponse("Invalid finished date.", 400);
+    const assignedDate = typeof payload.assigned_date === "string" && isRealIsoDate(payload.assigned_date) ? payload.assigned_date : null;
+    payload.task_status = "Done";
+    payload.pr_status = "Need to Impute";
+    payload.finished_date = finishedDate.value ?? assignedDate ?? new Date().toISOString().slice(0, 10);
+    payload.order_points = null;
+  }
 
   const { data, error } = await supabase.from("tasks").insert(payload).select("*").single();
   if (error) return errorResponse(error.message, 400);

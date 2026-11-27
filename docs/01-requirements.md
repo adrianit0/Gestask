@@ -80,6 +80,7 @@
 - En `Completar tareas`, una tarea `Bug` o `Feature` con `pr_status = Imputed` debe mostrar la acción `Resolver`; al confirmar el cierre externo de la tarea, debe pasar a `Deployed`.
 - Una tarea `Task` finaliza su workflow en `Imputed`; no debe ofrecer paso de despliegue ni cierre posterior.
 - Una tarea `Call` sigue el mismo workflow que `Task` (sin PR ni despliegue).
+- Las llamadas se registran después de hacerse: al crear una tarea `Call` queda directamente en `task_status = Done` y `pr_status = Need to Impute`, con `finished_date` igual a la fecha indicada (por defecto, la fecha de asignación) y sin puntos de orden.
 - Al elegir el tipo `Call` en el formulario, si `project-call-ticket` está informado, el ticket se sustituye por ese valor, que el usuario puede cambiar. Cambiar el ajuste no modifica los tickets de las tareas ya creadas.
 - El enlace al PR, los test cases y la fecha de imputación forman parte de la información de cierre de workflow y deben poder persistirse si se desarrolla la funcionalidad.
 - Solo existe un parte diario por usuario y fecha.

@@ -37,6 +37,7 @@ Campos relevantes actuales y previstos:
 - Para `Bug` y `Feature`, se mantiene el flujo PR completo: `Not Finished`, `Need PR`, `Need to Impute`, `Imputed`, `Deployed`.
 - Para `Task` y `Call`, solo se admiten `Not Finished`, `Need to Impute` e `Imputed` (constraint `tasks_ticket_type_pr_status_check`).
 - `Task` y `Call` no requieren `Need PR` ni `Deployed`.
+- Una tarea `Call` nace en `Done` / `Need to Impute` con `finished_date` informada y `order_points = null` (lo aplica `tasks-create`); después se edita como una `Task`.
 
 ### Reglas de `ticket_type = Diaria`
 - Constraint `tasks_daily_rules_check`: `task_status` en `To do`/`Done`, `pr_status = Not Finished`, `effort_points = 0` y `order_points = null`.

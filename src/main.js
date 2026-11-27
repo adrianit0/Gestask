@@ -826,7 +826,10 @@ function bindTaskModalEvents() {
   taskForm?.elements.ticket_type?.addEventListener("change", () => {
     syncTaskPrStatusOptions(taskForm);
     syncCallTicket(taskForm);
+    syncCallStatus(taskForm);
   });
+  taskForm?.elements.assigned_date?.addEventListener("change", () => syncCallFinishedDate(taskForm));
+  taskForm?.elements.finished_date?.addEventListener("input", (event) => { event.target.dataset.touched = "1"; });
   taskForm?.elements.task_status?.addEventListener("change", () => syncTaskFinishedDate(taskForm));
 
   document.querySelector("[data-delete-task]")?.addEventListener("click", async (event) => {
@@ -881,6 +884,45 @@ function syncTaskFinishedDate(form) {
   const isDone = taskStatus.value === "Done";
   finishedDate.disabled = !isDone;
   if (isDone && !finishedDate.value) finishedDate.value = todayIso();
+}
+
+// Calls are logged after they happen. When creating, Call enables the finished date (defaulting to the
+// assigned date) and drops order points; when editing, choosing Call marks the task as Done.
+function syncCallStatus(form) {
+  const isCall = form?.elements.ticket_type?.value === CALL_TICKET_TYPE;
+  const isCreate = !form?.elements.id?.value;
+
+  if (!isCreate) {
+    if (isCall && form.elements.task_status && form.elements.task_status.value !== "Done") {
+      form.elements.task_status.value = "Done";
+      syncTaskFinishedDate(form);
+    }
+    return;
+  }
+
+  const { finished_date: finishedDate, order_points: orderPoints } = form.elements;
+  form.querySelector("[data-call-hint]")?.toggleAttribute("hidden", !isCall);
+  if (finishedDate) {
+    finishedDate.disabled = !isCall;
+    finishedDate.value = isCall ? finishedDate.value || form.elements.assigned_date.value : "";
+    delete finishedDate.dataset.touched;
+  }
+  if (orderPoints) {
+    if (isCall) {
+      orderPoints.dataset.beforeCall = orderPoints.value;
+      orderPoints.value = "";
+    } else if (orderPoints.dataset.beforeCall !== undefined) {
+      orderPoints.value = orderPoints.dataset.beforeCall;
+      delete orderPoints.dataset.beforeCall;
+    }
+    orderPoints.disabled = isCall;
+  }
+}
+
+function syncCallFinishedDate(form) {
+  const finishedDate = form?.elements.finished_date;
+  if (form?.elements.id?.value || form?.elements.ticket_type?.value !== CALL_TICKET_TYPE || !finishedDate) return;
+  if (finishedDate.dataset.touched !== "1") finishedDate.value = form.elements.assigned_date.value;
 }
 
 // Choosing Call puts the configured call ticket in the (still editable) ticket input. Leaving Call
@@ -1603,7 +1645,13 @@ function normalizeTaskPayload(payload) {
     return normalized;
   }
   normalized.effort_points = Number(normalized.effort_points || 0);
-  normalized.order_points = normalized.order_points === "" ? null : Number(normalized.order_points);
+  normalized.order_points = normalized.order_points === "" || normalized.order_points === undefined ? null : Number(normalized.order_points);
+  // New calls are already finished and pending imputation (the server enforces it too).
+  if (!normalized.id && normalized.ticket_type === CALL_TICKET_TYPE) {
+    normalized.task_status = "Done";
+    normalized.pr_status = "Need to Impute";
+    normalized.order_points = null;
+  }
   return normalized;
 }
 

@@ -560,7 +560,7 @@
   - **Área**: Full stack
   - **Descripción**: Nuevo tipo de tarea `Call`, con el workflow de `Task`, y parámetro opcional `project-call-ticket` que rellena el ticket al elegir ese tipo.
   - **Archivos**: `supabase/sql/script-012.sql`, `supabase/functions/tasks-create`, `supabase/functions/tasks-update`, `supabase/functions/tasks-completion-list`, `supabase/functions/tasks-completion-resolve`, `supabase/functions/_shared/configuration.ts`, `src/utils/constants.js`, `src/utils/projectSettings.js`, `src/main.js`, `src/components/TaskTable.js`, `src/pages/CompletionTasksPage.js`, `src/pages/ConfigurationPage.js`, `src/pages/CalendarPage.js`, `src/styles/global.css`
-  - **Criterio de aceptación**: El selector de tipo ofrece `Call`; al elegirlo el ticket pasa al valor de `project-call-ticket` y sigue editable. Las llamadas solo usan `Not Finished`, `Need to Impute` e `Imputed`. Cambiar el parámetro no modifica los tickets de las llamadas ya guardadas. Con el parámetro vacío, `Call` no cambia el ticket.
+  - **Criterio de aceptación**: El selector de tipo ofrece `Call`; al elegirlo el ticket pasa al valor de `project-call-ticket` y sigue editable. Las llamadas solo usan `Not Finished`, `Need to Impute` e `Imputed`. Cambiar el parámetro no modifica los tickets de las llamadas ya guardadas. Con el parámetro vacío, `Call` no cambia el ticket. Una `Call` nueva se crea en `Done` / `Need to Impute`, con `finished_date` y sin puntos de orden.
   - **Dependencias**: FE-024.
 
 - **QA-008**
@@ -568,5 +568,5 @@
   - **Área**: Testing manual
   - **Descripción**: Tras aplicar `script-012.sql` y desplegar las funciones, crear y completar una tarea `Call` contra Supabase real.
   - **Archivos**: Navegador + Supabase, `docs/06-configuration.md`
-  - **Criterio de aceptación**: La tarea `Call` se guarda con el ticket de llamada, pasa a `Need to Impute` al terminarla, aparece en `Completar tareas` hasta imputarla y el contador `project-ticket-order` no se incrementa.
+  - **Criterio de aceptación**: La tarea `Call` se guarda con el ticket de llamada, se crea directamente en `Done` / `Need to Impute` con la fecha de finalización elegida, aparece en `Completar tareas` hasta imputarla y el contador `project-ticket-order` no se incrementa.
   - **Dependencias**: FE-026.

@@ -64,6 +64,7 @@ Debe incluir:
 Reglas visuales:
 - Si `ticket_type` es `Task` o `Call`, el selector de PR solo muestra `Not Finished`, `Need to Impute` e `Imputed`.
 - Al elegir `Call` en el selector de tipo, si `project-call-ticket` está informado, el campo `Ticket` pasa a ese valor; el campo sigue editable y se guarda lo que haya escrito. Si se cambia de `Call` a otro tipo sin haber tocado el ticket, se recupera el ticket anterior (en creación, el número autogenerado). Al clonar una tarea `Call`, el ticket propuesto es el de `project-call-ticket`.
+- Al crear con tipo `Call`, el formulario avisa de que la llamada se registra ya hecha, habilita `Fecha finalización` (por defecto igual a `Fecha asignación`, que la sigue mientras no se edite a mano) y deshabilita `Puntos de orden`. La tarea se guarda en `Done` / `Need to Impute` y aparece en `Completar tareas` para imputarla. Al editar, elegir `Call` cambia el estado a `Done`.
 - Si `ticket_type` no es `Task` ni `Call`, el selector de PR muestra el catálogo completo cuando la tarea está en estado que lo permite.
 - `limit_date` puede quedar vacío.
 - El selector de tipo no ofrece `Diaria`: las tareas diarias se crean desde su pestaña con un modal simplificado (ticket, fecha de inicio, título, más info y, en edición, estado `Activa`/`Finalizada`).

@@ -88,6 +88,7 @@
 
 - El tipo `Call` reutiliza el workflow de `Task` (sin PR: `Need to Impute` → `Imputed`), porque una llamada no genera código que desplegar. Frontal y Edge Functions comparten la lista `Task`/`Call` (`usesTaskWorkflow` / `noPrTicketTypes`) en lugar de comparar con `Task`.
 - El ticket fijo de llamadas (`project-call-ticket`) se aplica solo en el formulario al elegir `Call`, no en base de datos: el ticket se guarda en cada tarea, de modo que cambiar el ajuste no altera las llamadas pasadas, y el usuario puede escribir otro. Al salir de `Call` se restaura el ticket anterior solo si el de llamada sigue sin tocar. No incrementa `project-ticket-order`, porque el ticket enviado no coincide con el generado.
+- Las tareas `Call` se crean ya en `Done` / `Need to Impute` porque se registran después de la llamada. Lo fuerza `tasks-create` (no el trigger), para que el frontal no pueda crearlas en otro estado pero sí puedan editarse después como una `Task`. `finished_date` toma la fecha indicada o la de asignación, que es la fecha de la llamada y la que usa `Hora Jira`; los puntos de orden se omiten porque solo ordenan tareas pendientes. No requiere cambios SQL.
 
 ## Pendiente
 - Conectar y desplegar contra un proyecto Supabase real.

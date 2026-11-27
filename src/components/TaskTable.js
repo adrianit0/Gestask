@@ -1,4 +1,4 @@
-import { DAILY_TICKET_TYPE, PRIORITIES, PR_BORDER_COLORS, PR_STATUSES, TASK_COLORS, TASK_PR_STATUSES, TASK_STATUSES, TICKET_TYPES, usesTaskWorkflow } from "../utils/constants.js";
+import { CALL_TICKET_TYPE, DAILY_TICKET_TYPE, PRIORITIES, PR_BORDER_COLORS, PR_STATUSES, TASK_COLORS, TASK_PR_STATUSES, TASK_STATUSES, TICKET_TYPES, usesTaskWorkflow } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
 import { ticketLinkHtml } from "../utils/projectSettings.js";
 import { EmptyState } from "./StateMessages.js";
@@ -294,6 +294,9 @@ function formatCommentDate(value) {
 export function TaskModal(task = null) {
   const isEdit = Boolean(task?.id);
   if (task?.ticket_type === DAILY_TICKET_TYPE) return DailyTaskModal(task, isEdit);
+  // A Call is created already finished: its finished date is editable and it takes no order points.
+  const isCallCreate = !isEdit && task?.ticket_type === CALL_TICKET_TYPE;
+  const assignedDate = task?.assigned_date || new Date().toISOString().slice(0, 10);
   return `
     <div class="modal-backdrop" role="presentation">
       <section class="modal task-form-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" tabindex="-1">
@@ -310,13 +313,14 @@ export function TaskModal(task = null) {
           <label>Ticket<input name="ticket" value="${escapeHtml(task?.ticket || "")}" /></label>
           <label>Tipo<select name="ticket_type">${TICKET_TYPES.map((type) => `<option ${((task?.ticket_type || "Bug") === type) ? "selected" : ""}>${type}</option>`).join("")}</select></label>
           <label>Prioridad<select name="priority">${PRIORITIES.map((priority) => `<option ${((task?.priority || "Menor") === priority) ? "selected" : ""}>${priority}</option>`).join("")}</select></label>
-          <label>Fecha asignación<input name="assigned_date" type="date" required value="${escapeHtml(task?.assigned_date || new Date().toISOString().slice(0, 10))}" /></label>
+          <label>Fecha asignación<input name="assigned_date" type="date" required value="${escapeHtml(assignedDate)}" /></label>
           <label>Fecha límite<input name="limit_date" type="date" value="${escapeHtml(task?.limit_date || "")}" /></label>
-          <label>Fecha finalización<input name="finished_date" type="date" value="${escapeHtml(task?.finished_date || "")}" ${!isEdit || task?.task_status !== "Done" ? "disabled" : ""} /></label>
+          <label>Fecha finalización<input name="finished_date" type="date" value="${escapeHtml(task?.finished_date || (isCallCreate ? assignedDate : ""))}" ${isCallCreate || (isEdit && task?.task_status === "Done") ? "" : "disabled"} /></label>
           <label>Puntos de esfuerzo<input name="effort_points" type="number" min="0" value="${escapeHtml(task?.effort_points ?? 3)}" /></label>
-          <label>Puntos de orden<input name="order_points" type="number" value="${escapeHtml(task?.order_points ?? "")}" /></label>
+          <label>Puntos de orden<input name="order_points" type="number" value="${escapeHtml(isCallCreate ? "" : task?.order_points ?? "")}" ${isCallCreate ? "disabled" : ""} /></label>
           ${isEdit ? `<label>Estado tarea<select name="task_status">${TASK_STATUSES.map((status) => `<option ${(task?.task_status === status) ? "selected" : ""}>${status}</option>`).join("")}</select></label>` : ""}
           ${isEdit ? `<label>Estado PR<select name="pr_status" ${task?.task_status !== "Done" ? "disabled" : ""}>${prStatusOptions(task)}</select></label>` : ""}
+          ${isEdit ? "" : `<p class="span-3 muted-text" data-call-hint ${isCallCreate ? "" : "hidden"}>Las llamadas se registran una vez hechas: se crean en <strong>Done</strong> y pendientes de imputar.</p>`}
           <label class="span-3">Más info<textarea name="more_info">${escapeHtml(task?.more_info || "")}</textarea></label>
           ${isEdit ? `
             <div class="task-delete-zone span-3">

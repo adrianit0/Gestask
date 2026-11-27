@@ -72,6 +72,7 @@ Validaciones:
 - `limit_date` debe ser fecha válida o `null`.
 - `comments` debe respetar el formato elegido en modelo de datos.
 - Si `ticket_type = Diaria`, se ignoran `effort_points` y `order_points`: se guardan como `0` y `null`.
+- Si `ticket_type = Call`, la tarea se crea con `task_status = Done`, `pr_status = Need to Impute` y `order_points = null`. Acepta `finished_date` opcional (fecha válida); si no llega, se usa `assigned_date` y, en su defecto, hoy.
 
 ### `tasks-update`
 
