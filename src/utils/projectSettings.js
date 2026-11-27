@@ -3,8 +3,10 @@ import { escapeHtml } from "./format.js";
 export const EXTERNAL_PAGE_CONFIGURATION_NAME = "project-external-page";
 export const TICKET_MODEL_CONFIGURATION_NAME = "project-ticket-model";
 export const TICKET_ORDER_CONFIGURATION_NAME = "project-ticket-order";
+// Optional fixed ticket for Call tasks. Stored per task, so changing it only affects future calls.
+export const CALL_TICKET_CONFIGURATION_NAME = "project-call-ticket";
 
-const emptySettings = { externalPage: "", ticketModel: "", ticketOrder: "" };
+const emptySettings = { externalPage: "", ticketModel: "", ticketOrder: "", callTicket: "" };
 
 let settings = { ...emptySettings };
 
@@ -13,6 +15,7 @@ export function applyProjectSettings(configurations = []) {
     externalPage: readConfigurationValue(configurations, EXTERNAL_PAGE_CONFIGURATION_NAME),
     ticketModel: readConfigurationValue(configurations, TICKET_MODEL_CONFIGURATION_NAME),
     ticketOrder: readConfigurationValue(configurations, TICKET_ORDER_CONFIGURATION_NAME),
+    callTicket: readConfigurationValue(configurations, CALL_TICKET_CONFIGURATION_NAME),
   };
   return settings;
 }
@@ -81,4 +84,8 @@ function isTicketOrderValue(value) {
 function readConfigurationValue(configurations, name) {
   const configuration = (configurations ?? []).find((item) => item.name === name);
   return String(configuration?.value ?? "").trim();
+}
+
+export function getCallTicket() {
+  return settings.callTicket;
 }

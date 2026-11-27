@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     .eq("user_id", user.id)
     .eq("task_status", "Done")
     .neq("ticket_type", "Diaria")
-    .or("and(ticket_type.eq.Task,pr_status.neq.Imputed),and(ticket_type.neq.Task,pr_status.neq.Deployed)");
+    .or("and(ticket_type.in.(Task,Call),pr_status.neq.Imputed),and(ticket_type.not.in.(Task,Call),pr_status.neq.Deployed)");
 
   if (error) return errorResponse(error.message, 400);
   return jsonResponse({ tasks: data ?? [] });

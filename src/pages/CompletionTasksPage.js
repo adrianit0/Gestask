@@ -1,7 +1,7 @@
 import { PageHeader } from "../components/PageHeader.js";
 import { EmptyState, LoadingState } from "../components/StateMessages.js";
 import { BacklogTaskButton, TaskDetailModal, TaskSummary, TypeBadge, closeIcon } from "../components/TaskTable.js";
-import { PR_BORDER_COLORS } from "../utils/constants.js";
+import { PR_BORDER_COLORS, usesTaskWorkflow } from "../utils/constants.js";
 import { escapeHtml, todayIso } from "../utils/format.js";
 import { ticketLinkHtml } from "../utils/projectSettings.js";
 import { effortPointsToHours, formatHoursFromEffortPoints } from "../utils/effortTime.js";
@@ -11,11 +11,11 @@ const JIRA_MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "se
 const JIRA_DEFAULT_TIME = "08:00 AM";
 
 export function getDeployableImputedTasks(tasks = []) {
-  return tasks.filter((task) => task.pr_status === "Imputed" && task.ticket_type !== "Task");
+  return tasks.filter((task) => task.pr_status === "Imputed" && !usesTaskWorkflow(task.ticket_type));
 }
 
 export function getAdvanceableNeedPrTasks(tasks = []) {
-  return tasks.filter((task) => task.pr_status === "Need PR" && task.ticket_type !== "Task");
+  return tasks.filter((task) => task.pr_status === "Need PR" && !usesTaskWorkflow(task.ticket_type));
 }
 
 export function getPendingImputationTasks(tasks = []) {
@@ -263,9 +263,9 @@ function resolveButton(task) {
 }
 
 function canResolve(task) {
-  if (task.pr_status === "Need PR") return task.ticket_type !== "Task";
+  if (task.pr_status === "Need PR") return !usesTaskWorkflow(task.ticket_type);
   if (task.pr_status === "Need to Impute") return true;
-  if (task.pr_status === "Imputed") return task.ticket_type !== "Task";
+  if (task.pr_status === "Imputed") return !usesTaskWorkflow(task.ticket_type);
   return false;
 }
 

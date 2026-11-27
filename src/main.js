@@ -24,10 +24,10 @@ import { listOrderTasks, updateOrderTasks } from "./services/taskOrderService.js
 import { listCompletionTasks, resolveCompletionTask } from "./services/taskCompletionService.js";
 import { deleteTimeEntry, listTimeEntries, saveTimeEntry } from "./services/timeEntryService.js";
 import { getMinutesPerEffortPoint } from "./utils/effortTime.js";
-import { TICKET_ORDER_CONFIGURATION_NAME, applyProjectSettings, buildNextTicket, getNextTicketOrderValue } from "./utils/projectSettings.js";
+import { TICKET_ORDER_CONFIGURATION_NAME, applyProjectSettings, buildNextTicket, getCallTicket, getNextTicketOrderValue } from "./utils/projectSettings.js";
 import { getMonthReferenceDate } from "./utils/performanceMetrics.js";
 import { todayIso } from "./utils/format.js";
-import { DAILY_TICKET_TYPE } from "./utils/constants.js";
+import { CALL_TICKET_TYPE, DAILY_TICKET_TYPE, PR_STATUSES, TASK_PR_STATUSES, usesTaskWorkflow } from "./utils/constants.js";
 import { dailyCompletionKey, getDailyPendingSummary } from "./components/DailyTasks.js";
 import { AsyncActivityIndicator, asyncActivityTitle, formatElapsed } from "./components/AsyncActivity.js";
 import { getAsyncOperations, subscribeAsyncOperations } from "./services/asyncTracker.js";
@@ -810,7 +810,8 @@ function applyOrderPointsToLoadedTasks(updates) {
 
 function cloneTaskDraft(task) {
   const { id, created_at, updated_at, scoring, comments, ...draft } = task;
-  return { ...draft, finished_date: "", order_points: nextOrderPoints(), ticket: buildNextTicket() || draft.ticket };
+  const ticket = draft.ticket_type === CALL_TICKET_TYPE ? getCallTicket() || draft.ticket : buildNextTicket() || draft.ticket;
+  return { ...draft, finished_date: "", order_points: nextOrderPoints(), ticket };
 }
 
 function bindTaskModalEvents() {
@@ -822,7 +823,10 @@ function bindTaskModalEvents() {
   });
 
   const taskForm = document.querySelector("#task-form");
-  taskForm?.elements.ticket_type?.addEventListener("change", () => syncTaskPrStatusOptions(taskForm));
+  taskForm?.elements.ticket_type?.addEventListener("change", () => {
+    syncTaskPrStatusOptions(taskForm);
+    syncCallTicket(taskForm);
+  });
   taskForm?.elements.task_status?.addEventListener("change", () => syncTaskFinishedDate(taskForm));
 
   document.querySelector("[data-delete-task]")?.addEventListener("click", async (event) => {
@@ -879,12 +883,32 @@ function syncTaskFinishedDate(form) {
   if (isDone && !finishedDate.value) finishedDate.value = todayIso();
 }
 
+// Choosing Call puts the configured call ticket in the (still editable) ticket input. Leaving Call
+// restores the previous ticket only if the user did not change the call ticket meanwhile.
+function syncCallTicket(form) {
+  const ticketInput = form?.elements.ticket;
+  const callTicket = getCallTicket();
+  if (!ticketInput || !callTicket) return;
+
+  if (form.elements.ticket_type.value === CALL_TICKET_TYPE) {
+    if (ticketInput.value.trim() !== callTicket) form.dataset.ticketBeforeCall = ticketInput.value;
+    ticketInput.value = callTicket;
+    return;
+  }
+
+  if (ticketInput.value.trim() !== callTicket) return;
+  const isCreate = !form.elements.id?.value;
+  const previous = form.dataset.ticketBeforeCall ?? (isCreate ? buildNextTicket() : undefined);
+  if (previous !== undefined) ticketInput.value = previous;
+  delete form.dataset.ticketBeforeCall;
+}
+
 function syncTaskPrStatusOptions(form) {
   const prStatus = form?.elements.pr_status;
   if (!prStatus) return;
 
   const currentValue = prStatus.value;
-  const statuses = form.elements.ticket_type.value === "Task" ? ["Not Finished", "Need to Impute", "Imputed"] : ["Not Finished", "Need PR", "Need to Impute", "Imputed", "Deployed"];
+  const statuses = usesTaskWorkflow(form.elements.ticket_type.value) ? TASK_PR_STATUSES : PR_STATUSES;
   prStatus.innerHTML = statuses.map((status) => `<option ${currentValue === status ? "selected" : ""}>${status}</option>`).join("");
   if (!statuses.includes(currentValue)) prStatus.value = statuses[0];
 }
@@ -1557,7 +1581,7 @@ function getFilteredTasks() {
 function isHiddenBacklogHistoryTask(task) {
   if (["Undone", "Unfinished"].includes(task.task_status)) return true;
   if (task.task_status !== "Done") return false;
-  if (task.ticket_type === "Task") return task.pr_status === "Imputed";
+  if (usesTaskWorkflow(task.ticket_type)) return task.pr_status === "Imputed";
   return task.pr_status === "Deployed";
 }
 

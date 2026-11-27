@@ -1,6 +1,9 @@
 import { errorResponse, handleOptions, jsonResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/supabase.ts";
 
+// Ticket types without PR workflow: Done -> Need to Impute -> Imputed.
+const noPrTicketTypes = ["Task", "Call"];
+
 Deno.serve(async (req) => {
   const options = handleOptions(req);
   if (options) return options;
@@ -41,7 +44,7 @@ Deno.serve(async (req) => {
 
 function buildCompletionPatch(ticketType: string, prStatus: string, body: Record<string, unknown>) {
   if (prStatus === "Need PR") {
-    if (ticketType === "Task") return { error: "Invalid completion transition." } as const;
+    if (noPrTicketTypes.includes(ticketType)) return { error: "Invalid completion transition." } as const;
 
     const patch: Record<string, unknown> = { pr_status: "Need to Impute" };
 
@@ -67,7 +70,7 @@ function buildCompletionPatch(ticketType: string, prStatus: string, body: Record
   }
 
   if (prStatus === "Imputed") {
-    if (ticketType === "Task") return { error: "Invalid completion transition." } as const;
+    if (noPrTicketTypes.includes(ticketType)) return { error: "Invalid completion transition." } as const;
     return { value: { pr_status: "Deployed" } } as const;
   }
 

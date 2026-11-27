@@ -2,18 +2,20 @@ import { PageHeader, plusIcon } from "../components/PageHeader.js";
 import { EmptyState, LoadingState } from "../components/StateMessages.js";
 import { closeIcon } from "../components/TaskTable.js";
 import { escapeHtml } from "../utils/format.js";
-import { EXTERNAL_PAGE_CONFIGURATION_NAME, TICKET_MODEL_CONFIGURATION_NAME, TICKET_ORDER_CONFIGURATION_NAME } from "../utils/projectSettings.js";
+import { CALL_TICKET_CONFIGURATION_NAME, EXTERNAL_PAGE_CONFIGURATION_NAME, TICKET_MODEL_CONFIGURATION_NAME, TICKET_ORDER_CONFIGURATION_NAME } from "../utils/projectSettings.js";
 
 const OPTIONAL_CONFIGURATION_NAMES = new Set([
   EXTERNAL_PAGE_CONFIGURATION_NAME,
   TICKET_MODEL_CONFIGURATION_NAME,
   TICKET_ORDER_CONFIGURATION_NAME,
+  CALL_TICKET_CONFIGURATION_NAME,
 ]);
 
 const OPTIONAL_CONFIGURATION_PLACEHOLDERS = {
   [EXTERNAL_PAGE_CONFIGURATION_NAME]: "https://mi-jira.com/browse/ (vacío: sin enlaces)",
   [TICKET_MODEL_CONFIGURATION_NAME]: "TEST-XXXX (vacío: ticket manual)",
   [TICKET_ORDER_CONFIGURATION_NAME]: "0001 (vacío: ticket manual)",
+  [CALL_TICKET_CONFIGURATION_NAME]: "CALL-0001 (vacío: ticket normal)",
 };
 
 const PARAMETER_TYPES = ["string", "number", "boolean", "date", "datetime"];

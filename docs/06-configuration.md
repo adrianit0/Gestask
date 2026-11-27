@@ -98,8 +98,16 @@ Estos parámetros permiten usar la aplicación sin depender de Jira, de forma in
 - Si el usuario modifica el ticket propuesto, el contador no se incrementa.
 - Si está en blanco o no es numérico, no hay autorrelleno: el nombre y el número del ticket los escribe el usuario.
 
+### project-call-ticket
+- Tipo: `string`. Valor por defecto: vacío.
+- Ticket fijo para las tareas de tipo `Call`, por ejemplo `CALL-0001`.
+- Al elegir `Call` en el formulario de tarea (creación o edición), el campo `Ticket` se sustituye por este valor. El campo no se bloquea: si el usuario escribe otro ticket, se guarda el suyo.
+- El ticket se guarda en cada tarea, así que cambiar el parámetro solo afecta a las llamadas que se creen o editen después; las tareas ya guardadas conservan su ticket.
+- Usar el ticket de llamada no incrementa `project-ticket-order`.
+- Si está en blanco, el tipo `Call` no cambia el ticket.
+
 ### Reglas comunes
-- Los tres parámetros admiten valor vacío desde la pantalla de `Configuración`, a diferencia del resto de parámetros de tipo `string`.
+- Los cuatro parámetros admiten valor vacío desde la pantalla de `Configuración`, a diferencia del resto de parámetros de tipo `string`.
 - El valor efectivo se resuelve con las mismas reglas de perfil de usuario descritas en este documento, por lo que cada cuenta puede tener su propia configuración.
 - Si el incremento de `project-ticket-order` falla, la tarea creada se mantiene y se muestra un error indicando que el contador no se ha actualizado.
 

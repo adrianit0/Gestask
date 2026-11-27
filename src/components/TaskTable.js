@@ -1,4 +1,4 @@
-import { DAILY_TICKET_TYPE, PRIORITIES, PR_BORDER_COLORS, PR_STATUSES, TASK_COLORS, TASK_PR_STATUSES, TASK_STATUSES, TICKET_TYPES } from "../utils/constants.js";
+import { DAILY_TICKET_TYPE, PRIORITIES, PR_BORDER_COLORS, PR_STATUSES, TASK_COLORS, TASK_PR_STATUSES, TASK_STATUSES, TICKET_TYPES, usesTaskWorkflow } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
 import { ticketLinkHtml } from "../utils/projectSettings.js";
 import { EmptyState } from "./StateMessages.js";
@@ -26,7 +26,7 @@ const TABLE_COLUMNS = {
   ],
 };
 
-const TYPE_CLASSES = { Bug: "type-bug", Feature: "type-feature", Task: "type-task", [DAILY_TICKET_TYPE]: "type-daily" };
+const TYPE_CLASSES = { Bug: "type-bug", Feature: "type-feature", Task: "type-task", Call: "type-call", [DAILY_TICKET_TYPE]: "type-daily" };
 
 export function TaskTable(tasks, { readonly = false, mode = "backlog" } = {}) {
   if (!tasks.length) return EmptyState("No hay tareas para mostrar.");
@@ -150,12 +150,12 @@ function statusSelect(task, readonly) {
 
 function prSelect(task, readonly) {
   const disabled = readonly || task.task_status !== "Done";
-  const statuses = task.ticket_type === "Task" ? TASK_PR_STATUSES : PR_STATUSES;
+  const statuses = usesTaskWorkflow(task.ticket_type) ? TASK_PR_STATUSES : PR_STATUSES;
   return `<select data-pr-status="${task.id}" aria-label="Estado del PR" ${disabled ? "disabled" : ""}>${statuses.map((status) => `<option ${task.pr_status === status ? "selected" : ""}>${status}</option>`).join("")}</select>`;
 }
 
 function prStatusOptions(task) {
-  const statuses = task?.ticket_type === "Task" ? TASK_PR_STATUSES : PR_STATUSES;
+  const statuses = usesTaskWorkflow(task?.ticket_type) ? TASK_PR_STATUSES : PR_STATUSES;
   const selectedStatus = statuses.includes(task?.pr_status) ? task?.pr_status : statuses[0];
   return statuses.map((status) => `<option ${(selectedStatus === status) ? "selected" : ""}>${status}</option>`).join("");
 }

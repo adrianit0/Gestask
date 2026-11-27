@@ -25,6 +25,7 @@ const defaultScoringConfig: ScoringConfig = {
   scoring_tipo_bug: 1,
   scoring_tipo_feature: 1,
   scoring_tipo_task: 1,
+  scoring_tipo_call: 1,
   scoring_estado_waiting: -1,
   scoring_estado_need_fix: 2,
   scoring_estado_warning: 1,

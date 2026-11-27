@@ -697,6 +697,7 @@ input[type="checkbox"], input[type="radio"] { width: 1rem; min-height: 0; height
 .type-bug { --type: #d92d20; }
 .type-feature { --type: #6a5cf6; }
 .type-task { --type: #2680eb; }
+.type-call { --type: #d97706; }
 .type-daily { --type: #1d9a5b; }
 
 .status-pill {

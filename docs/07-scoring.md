@@ -43,6 +43,7 @@ Configuración:
 | `scoring_tipo_bug` | `1` | Multiplicador por tipo `Bug`. |
 | `scoring_tipo_feature` | `1` | Multiplicador por tipo `Feature`. |
 | `scoring_tipo_task` | `1` | Multiplicador por tipo `Task`. |
+| `scoring_tipo_call` | `1` | Multiplicador por tipo `Call`. |
 | `scoring_estado_waiting` | `-1` | Ajuste para tareas bloqueadas o en espera. |
 | `scoring_estado_need_fix` | `2` | Ajuste para tareas que requieren corrección. |
 | `scoring_estado_warning` | `1` | Ajuste para tareas en aviso. |

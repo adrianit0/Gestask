@@ -33,7 +33,7 @@ Tabla responsive con colores por estado y borde por estado PR. Crear/editar usa 
 
 Filtros en una barra compacta: búsqueda, prioridad, fecha, campo y dirección de ordenación en una fila; debajo, los estados como chips seleccionables (con el color de cada estado y su descripción como tooltip), el interruptor `Histórico completo` y `Limpiar filtros (N)`, desactivado si no hay filtros.
 
-Cada tarea ocupa una fila: la primera columna (`Tarea`) agrupa ticket, indicador de comentarios, título y más info; el resto de columnas muestran tipo (etiqueta de color: `Bug` rojo, `Feature` violeta, `Task` azul), fechas, scoring, orden y acciones. Los valores vacíos se muestran como `—`.
+Cada tarea ocupa una fila: la primera columna (`Tarea`) agrupa ticket, indicador de comentarios, título y más info; el resto de columnas muestran tipo (etiqueta de color: `Bug` rojo, `Feature` violeta, `Task` azul, `Call` ámbar), fechas, scoring, orden y acciones. Los valores vacíos se muestran como `—`.
 
 La vista debe permitir:
 - Filtrar por estado, prioridad, fecha de inicio, búsqueda y tipo de ticket.
@@ -49,7 +49,7 @@ El título es el primer campo y recibe el foco al abrir el modal.
 
 Debe incluir:
 - Ticket.
-- Tipo de ticket: `Bug`, `Feature`, `Task`.
+- Tipo de ticket: `Bug`, `Feature`, `Task`, `Call`.
 - Título.
 - Fecha de inicio/asignación.
 - Fecha límite opcional.
@@ -62,8 +62,9 @@ Debe incluir:
 - Más info.
 
 Reglas visuales:
-- Si `ticket_type = Task`, el selector de PR solo muestra `Not Finished`, `Need to Impute` e `Imputed`.
-- Si `ticket_type != Task`, el selector de PR muestra el catálogo completo cuando la tarea está en estado que lo permite.
+- Si `ticket_type` es `Task` o `Call`, el selector de PR solo muestra `Not Finished`, `Need to Impute` e `Imputed`.
+- Al elegir `Call` en el selector de tipo, si `project-call-ticket` está informado, el campo `Ticket` pasa a ese valor; el campo sigue editable y se guarda lo que haya escrito. Si se cambia de `Call` a otro tipo sin haber tocado el ticket, se recupera el ticket anterior (en creación, el número autogenerado). Al clonar una tarea `Call`, el ticket propuesto es el de `project-call-ticket`.
+- Si `ticket_type` no es `Task` ni `Call`, el selector de PR muestra el catálogo completo cuando la tarea está en estado que lo permite.
 - `limit_date` puede quedar vacío.
 - El selector de tipo no ofrece `Diaria`: las tareas diarias se crean desde su pestaña con un modal simplificado (ticket, fecha de inicio, título, más info y, en edición, estado `Activa`/`Finalizada`).
 
@@ -133,7 +134,7 @@ Pantalla operativa para cerrar tareas que ya están en `Done` pero cuyo workflow
 
 La vista debe mostrar exclusivamente:
 - Tareas `Bug` y `Feature` con `task_status = Done` y `pr_status` distinto de `Deployed`.
-- Tareas `Task` con `task_status = Done` y `pr_status` distinto de `Imputed`.
+- Tareas `Task` y `Call` con `task_status = Done` y `pr_status` distinto de `Imputed`.
 
 La vista no debe incluir filtros, scoring visible como criterio ni controles de ordenación funcionales.
 
@@ -216,7 +217,7 @@ Al pulsar la acción de resolución, debe abrirse un popup con:
 
 Reglas:
 - Tras confirmar, la tarea pasa a `pr_status = Deployed`.
-- Las tareas `Task` no muestran este paso porque su workflow termina en `Imputed`.
+- Las tareas `Task` y `Call` no muestran este paso porque su workflow termina en `Imputed`.
 
 ## Ordenar tareas
 Pantalla operativa para ajustar el orden manual de tareas pendientes usando `order_points`.

@@ -7,6 +7,7 @@
 - Backlog CRUD básico: listar, crear, editar y cambiar estados.
 - Enlace externo opcional para tickets, configurable por usuario mediante `project-external-page`. Si está en blanco no se generan enlaces.
 - Numeración automática de tickets opcional mediante `project-ticket-model` y `project-ticket-order`. Si el orden está en blanco, el ticket lo escribe el usuario.
+- Ticket fijo opcional para las tareas `Call` mediante `project-call-ticket`.
 - Parte diario único por usuario y fecha.
 - Consulta de partes diarios por fecha con modo histórico de solo lectura.
 - Calendario mensual con puntos completados y tareas/tickets finalizados.
@@ -14,13 +15,13 @@
 - Pestaña de Configuración para consultar, modificar y crear parámetros configurables.
 - Placeholders para Gestor de Tiempos y Gráficas.
 - Las tareas deben admitir fecha límite opcional mediante `limit_date`.
-- Las tareas deben admitir tipo de ticket mediante `ticket_type` con valores `Bug`, `Feature` y `Task`.
+- Las tareas deben admitir tipo de ticket mediante `ticket_type` con valores `Bug`, `Feature`, `Task` y `Call`.
 - El detalle de tarea debe mostrar más información reduciendo ligeramente su tamaño y usando 3 campos por línea en escritorio.
 - El detalle de tarea debe permitir añadir comentarios al final, persistidos dentro de la tarea.
 - Cada tarea debe exponer un valor de scoring calculado a partir de tipo, urgencia, antigüedad, esfuerzo, orden, fecha límite y otros factores configurables.
 - Los listados de tareas deben permitir ordenar por puntos de orden, scoring, fecha de inicio, fecha límite, prioridad, estado y otros campos relevantes.
 - Debe existir una funcionalidad nueva llamada `Completar tareas` para cerrar el workflow posterior a `Done`.
-- `Completar tareas` debe mostrar solo tareas con `task_status = Done` cuyo workflow no haya finalizado: tareas `Bug` y `Feature` con `pr_status != Deployed`, y tareas `Task` con `pr_status != Imputed`.
+- `Completar tareas` debe mostrar solo tareas con `task_status = Done` cuyo workflow no haya finalizado: tareas `Bug` y `Feature` con `pr_status != Deployed`, y tareas `Task` o `Call` con `pr_status != Imputed`.
 - `Completar tareas` no debe aplicar scoring ni permitir criterios de ordenación configurables por el usuario.
 - `Completar tareas` debe mostrar siempre las tareas ordenadas por estado PR en este orden: `Need PR`, `Need to Impute`, `Imputed`, `Deployed`; dentro de cada estado, debe ordenar por `finished_date` de menor a mayor.
 - Desde `Completar tareas`, el usuario debe poder resolver los pasos pendientes mediante popups guiados segun `pr_status` y `ticket_type`.
@@ -63,8 +64,8 @@
 ## Reglas de negocio
 - Estados de tarea: `To do`, `Doing`, `Draft`, `Undone`, `Unfinished`, `Need Fix`, `Waiting`, `Done`, `Warning`.
 - Estados PR generales: `Not Finished`, `Need PR`, `Need to Impute`, `Imputed`, `Deployed`.
-- Estados PR para tareas con `ticket_type = Task`: solo `Not Finished`, `Need to Impute` e `Imputed`.
-- Tipos de ticket: `Bug`, `Feature`, `Task` y `Diaria` (este último gestionado aparte).
+- Estados PR para tareas con `ticket_type` `Task` o `Call`: solo `Not Finished`, `Need to Impute` e `Imputed`.
+- Tipos de ticket: `Bug`, `Feature`, `Task`, `Call` y `Diaria` (este último gestionado aparte).
 - Una tarea `Diaria` solo admite `task_status` `To do` o `Done`, siempre tiene `effort_points = 0`, `order_points = null` y `pr_status = Not Finished`, y no puede cambiar de tipo.
 - Una tarea `Diaria` se añade a cada parte diario creado mientras `finished_date` sea nulo; su realización se registra por parte en `daily_report_tasks.completed_at`.
 - Tipo de ticket por defecto: `Bug`.
@@ -78,6 +79,8 @@
 - En `Completar tareas`, si hay tareas con `pr_status = Need to Impute`, un botón `Copiar para Jira` debe copiar al portapapeles una línea `TICKET HORA_JIRA` por tarea (por ejemplo `ATSI0943-2500 3h 30m 08/oct/26 08:00 AM`), usando las horas a imputar sin revisar.
 - En `Completar tareas`, una tarea `Bug` o `Feature` con `pr_status = Imputed` debe mostrar la acción `Resolver`; al confirmar el cierre externo de la tarea, debe pasar a `Deployed`.
 - Una tarea `Task` finaliza su workflow en `Imputed`; no debe ofrecer paso de despliegue ni cierre posterior.
+- Una tarea `Call` sigue el mismo workflow que `Task` (sin PR ni despliegue).
+- Al elegir el tipo `Call` en el formulario, si `project-call-ticket` está informado, el ticket se sustituye por ese valor, que el usuario puede cambiar. Cambiar el ajuste no modifica los tickets de las tareas ya creadas.
 - El enlace al PR, los test cases y la fecha de imputación forman parte de la información de cierre de workflow y deben poder persistirse si se desarrolla la funcionalidad.
 - Solo existe un parte diario por usuario y fecha.
 - Tareas válidas para parte diario: `To do`, `Doing`, `Draft`, `Need Fix`, `Waiting`, `Warning`, más las tareas `Diaria` sin `finished_date`.

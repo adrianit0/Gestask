@@ -14,6 +14,7 @@ const CALENDAR_TASK_COLORS = {
   Bug: { background: "#ffe3df", border: "#d92d20" },
   Feature: { background: "#e9e4ff", border: "#6a5cf6" },
   Task: { background: "#dff1ff", border: "#2680eb" },
+  Call: { background: "#fff1d6", border: "#d97706" },
 };
 
 export function CalendarPage({ year, month, days = [], configurations = [], minutesPerEffortPoint = 60, loading = false, modalDay = null } = {}) {

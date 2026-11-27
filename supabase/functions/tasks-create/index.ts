@@ -2,7 +2,7 @@ import { errorResponse, handleOptions, jsonResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/supabase.ts";
 
 const DAILY_TICKET_TYPE = "Diaria";
-const allowedTicketTypes = ["Bug", "Feature", "Task", DAILY_TICKET_TYPE];
+const allowedTicketTypes = ["Bug", "Feature", "Task", "Call", DAILY_TICKET_TYPE];
 const allowedFields = ["ticket", "assigned_date", "effort_points", "order_points", "priority", "more_info"];
 // Daily tasks are short recurring tasks: they never carry effort or order points.
 const dailyLockedFields = ["effort_points", "order_points"];

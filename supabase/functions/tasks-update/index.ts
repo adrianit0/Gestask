@@ -2,7 +2,9 @@ import { errorResponse, handleOptions, jsonResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/supabase.ts";
 
 const DAILY_TICKET_TYPE = "Diaria";
-const allowedTicketTypes = ["Bug", "Feature", "Task", DAILY_TICKET_TYPE];
+const allowedTicketTypes = ["Bug", "Feature", "Task", "Call", DAILY_TICKET_TYPE];
+// Ticket types without PR workflow: Done -> Need to Impute -> Imputed.
+const noPrTicketTypes = ["Task", "Call"];
 const allowedPrStatuses = ["Not Finished", "Need PR", "Need to Impute", "Imputed", "Deployed"];
 const allowedTaskPrStatuses = ["Not Finished", "Need to Impute", "Imputed"];
 const allowedDailyStatuses = ["To do", "Done"];
@@ -76,7 +78,7 @@ Deno.serve(async (req) => {
     return errorResponse("Invalid PR status.", 400);
   }
 
-  if (nextTicketType === "Task" && patch.pr_status !== undefined && !allowedTaskPrStatuses.includes(nextPrStatus)) {
+  if (noPrTicketTypes.includes(nextTicketType) && patch.pr_status !== undefined && !allowedTaskPrStatuses.includes(nextPrStatus)) {
     return errorResponse("Invalid PR status for ticket type.", 400);
   }
 
@@ -91,7 +93,7 @@ Deno.serve(async (req) => {
     } else {
       patch.finished_date = null;
     }
-  } else if (nextTicketType === "Task") {
+  } else if (noPrTicketTypes.includes(nextTicketType)) {
     if (nextStatus === "Done") {
       if (!patch.finished_date && !current.finished_date) patch.finished_date = new Date().toISOString().slice(0, 10);
       if ((patch.pr_status ?? current.pr_status) === "Not Finished") patch.pr_status = "Need to Impute";

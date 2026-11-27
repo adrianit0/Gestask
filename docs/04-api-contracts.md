@@ -28,7 +28,7 @@ Parámetros existentes:
 - `search`: busca en `title`, `ticket`, `more_info` y comentarios si el formato lo permite.
 
 Parámetros nuevos:
-- `ticket_type`: filtra por `Bug`, `Feature`, `Task` o `Diaria`. Si no se informa, las tareas `Diaria` se excluyen del listado.
+- `ticket_type`: filtra por `Bug`, `Feature`, `Task`, `Call` o `Diaria`. Si no se informa, las tareas `Diaria` se excluyen del listado.
 - `sort_by`: campo de ordenación.
 - `sort_direction`: `asc` o `desc`.
 
@@ -84,9 +84,9 @@ Campos editables nuevos:
 - `imputed_date`.
 
 Reglas:
-- Si `ticket_type = Task`, solo se permite `pr_status` `Not Finished`, `Need to Impute` o `Imputed`.
-- Si una tarea cambia a `ticket_type = Task` y tenía un estado PR no permitido, debe normalizarse a `Not Finished` salvo que ya esté imputada.
-- Si `ticket_type != Task`, se mantiene la regla actual de PR al pasar a `Done`.
+- Si `ticket_type` es `Task` o `Call`, solo se permite `pr_status` `Not Finished`, `Need to Impute` o `Imputed`.
+- Si una tarea cambia a `ticket_type` `Task` o `Call` y tenía un estado PR no permitido, debe normalizarse a `Not Finished` salvo que ya esté imputada.
+- Si `ticket_type` no es `Task` ni `Call`, se mantiene la regla actual de PR al pasar a `Done`.
 - Al añadir comentarios desde el detalle, no deben perderse comentarios existentes.
 - Una tarea no puede cambiar de tipo desde o hacia `Diaria` (`Daily ticket type cannot be changed.`).
 - Si `ticket_type = Diaria`, solo se admite `task_status` `To do` o `Done` (`Invalid task status for ticket type.`); `effort_points`, `order_points` y `pr_status` se fuerzan a `0`, `null` y `Not Finished`, y `finished_date` se rellena al pasar a `Done` y se vacía al volver a `To do`.
@@ -100,10 +100,10 @@ No acepta criterios funcionales de filtrado u ordenación. La presentación debe
 Reglas de inclusión:
 - Excluir siempre las tareas `Diaria`.
 - Incluir tareas `Bug` y `Feature` con `task_status = Done` y `pr_status != Deployed`.
-- Incluir tareas `Task` con `task_status = Done` y `pr_status != Imputed`.
+- Incluir tareas `Task` y `Call` con `task_status = Done` y `pr_status != Imputed`.
 - Excluir cualquier tarea que no esté en `Done`.
 - Excluir tareas `Bug` y `Feature` ya `Deployed`.
-- Excluir tareas `Task` ya `Imputed`.
+- Excluir tareas `Task` y `Call` ya `Imputed`.
 
 Orden de presentación:
 - Primero por `pr_status`: `Need PR`, `Need to Impute`, `Imputed`, `Deployed`.
@@ -183,7 +183,7 @@ Payload para `Imputed`:
 Reglas:
 - Solo aplica a `Bug` y `Feature` con `pr_status = Imputed`.
 - Tras resolver, `pr_status` pasa a `Deployed`.
-- No aplica a `Task`, porque su workflow termina en `Imputed`.
+- No aplica a `Task` ni a `Call`, porque su workflow termina en `Imputed`.
 
 ### `tasks-order-list`
 

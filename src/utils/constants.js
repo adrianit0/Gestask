@@ -1,7 +1,13 @@
 export const TASK_STATUSES = ["To do", "Doing", "Draft", "Undone", "Unfinished", "Need Fix", "Waiting", "Done", "Warning"];
 export const PR_STATUSES = ["Not Finished", "Need PR", "Need to Impute", "Imputed", "Deployed"];
 export const TASK_PR_STATUSES = ["Not Finished", "Need to Impute", "Imputed"];
-export const TICKET_TYPES = ["Bug", "Feature", "Task"];
+export const TICKET_TYPES = ["Bug", "Feature", "Task", "Call"];
+// Ticket types without PR workflow: Done -> Need to Impute -> Imputed.
+export const CALL_TICKET_TYPE = "Call";
+export const NO_PR_TICKET_TYPES = ["Task", CALL_TICKET_TYPE];
+export function usesTaskWorkflow(ticketType) {
+  return NO_PR_TICKET_TYPES.includes(ticketType);
+}
 // Recurring daily tasks: managed apart from TICKET_TYPES, without effort points, order points nor PR workflow.
 export const DAILY_TICKET_TYPE = "Diaria";
 export const PRIORITIES = ["Trivial", "Menor", "Prioritaria", "Crítica", "Bloqueante"];

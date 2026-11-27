@@ -13,7 +13,7 @@ Campos relevantes actuales y previstos:
 | `id` | `uuid` | Identificador único. |
 | `user_id` | `uuid` | Propietario de la tarea. |
 | `ticket` | `text` | Referencia opcional al sistema externo o al modelo de ticket propio (ver `docs/06-configuration.md`). |
-| `ticket_type` | `text` | `Bug`, `Feature`, `Task` o `Diaria`. Por defecto `Bug`. |
+| `ticket_type` | `text` | `Bug`, `Feature`, `Task`, `Call` o `Diaria`. Por defecto `Bug`. |
 | `assigned_date` | `date` | Fecha de inicio/asignación. Por defecto fecha actual. |
 | `limit_date` | `date` | Fecha límite opcional. Por defecto `null`. |
 | `finished_date` | `date` | Fecha de finalización, gestionada por reglas de estado. |
@@ -32,11 +32,11 @@ Campos relevantes actuales y previstos:
 | `updated_at` | `timestamptz` | Fecha de última actualización. |
 
 ### Reglas de `ticket_type`
-- `ticket_type` debe tener constraint de catálogo: `Bug`, `Feature`, `Task`, `Diaria`.
+- `ticket_type` debe tener constraint de catálogo: `Bug`, `Feature`, `Task`, `Call`, `Diaria`.
 - El valor por defecto debe ser `Bug`.
 - Para `Bug` y `Feature`, se mantiene el flujo PR completo: `Not Finished`, `Need PR`, `Need to Impute`, `Imputed`, `Deployed`.
-- Para `Task`, solo se admiten `Not Finished`, `Need to Impute` e `Imputed`.
-- `Task` no requiere `Need PR` ni `Deployed`.
+- Para `Task` y `Call`, solo se admiten `Not Finished`, `Need to Impute` e `Imputed` (constraint `tasks_ticket_type_pr_status_check`).
+- `Task` y `Call` no requieren `Need PR` ni `Deployed`.
 
 ### Reglas de `ticket_type = Diaria`
 - Constraint `tasks_daily_rules_check`: `task_status` en `To do`/`Done`, `pr_status = Not Finished`, `effort_points = 0` y `order_points = null`.
@@ -60,7 +60,7 @@ Campos relevantes actuales y previstos:
 - `test_cases` es opcional y solo debe solicitarse en UI cuando `ticket_type = Feature`.
 - `imputed_date` debe guardarse al pasar de `Need to Impute` a `Imputed`.
 - El valor inicial recomendado para `imputed_date` es `finished_date`; si no existe, la implementación debe usar un fallback explícito y validado.
-- Para `Task`, `Imputed` es estado final y no existe transición a `Deployed`.
+- Para `Task` y `Call`, `Imputed` es estado final y no existe transición a `Deployed`.
 - Para `Bug` y `Feature`, `Deployed` es el estado final del workflow posterior a `Done`.
 
 ### Reglas de orden manual

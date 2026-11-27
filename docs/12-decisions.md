@@ -9,6 +9,7 @@
 - `supabase/sql/script-009.sql`: parámetro `PE_diario_extra` (`number`, defecto `3`) para las horas extra del horario diario.
 - `supabase/sql/script-010.sql`: parámetros `project-external-page`, `project-ticket-model` y `project-ticket-order` para desacoplar la aplicación de Jira.
 - `supabase/sql/script-011.sql`: tipo de tarea `Diaria` (catálogo, constraint `tasks_daily_rules_check`, normalización y sincronización con el parte de hoy), columna `daily_report_tasks.completed_at`, política RLS de actualización e índice parcial de pendientes.
+- `supabase/sql/script-012.sql`: tipo de tarea `Call` (catálogo, constraint de estados PR y normalización compartidos con `Task`) y parámetros `project-call-ticket` y `scoring_tipo_call`.
 
 ## Edge Functions creadas o modificadas
 - `tasks-list`, `tasks-create`, `tasks-update`.
@@ -85,6 +86,9 @@
 - Un `401` de cualquier Edge Function también cierra la sesión (`apiClient`), para que una acción hecha antes de la comprobación periódica lleve al login en vez de dejar un error y un token inválido. `expireSession(token)` solo actúa si el token rechazado sigue siendo el de la sesión actual: las cargas en paralelo avisan una sola vez y una respuesta tardía no cierra una sesión iniciada después. Los errores repetidos de `loadAllData` se deduplican.
 - Se vuelve a pasar `error`/`success` a `AuthPage`, que el rediseño había dejado de mostrar (los errores de login no se veían), y el título del navegador vuelve a `Gestask` en la pantalla de acceso. No se refresca el token con `refresh_token`: al caducar se pide volver a entrar.
 
+- El tipo `Call` reutiliza el workflow de `Task` (sin PR: `Need to Impute` → `Imputed`), porque una llamada no genera código que desplegar. Frontal y Edge Functions comparten la lista `Task`/`Call` (`usesTaskWorkflow` / `noPrTicketTypes`) en lugar de comparar con `Task`.
+- El ticket fijo de llamadas (`project-call-ticket`) se aplica solo en el formulario al elegir `Call`, no en base de datos: el ticket se guarda en cada tarea, de modo que cambiar el ajuste no altera las llamadas pasadas, y el usuario puede escribir otro. Al salir de `Call` se restaura el ticket anterior solo si el de llamada sigue sin tocar. No incrementa `project-ticket-order`, porque el ticket enviado no coincide con el generado.
+
 ## Pendiente
 - Conectar y desplegar contra un proyecto Supabase real.
 - Añadir tests automatizados.
@@ -94,3 +98,4 @@
 - Aplicar `script-011.sql`, desplegar `daily-tasks-pending`, `daily-tasks-complete` y las funciones modificadas, y ejecutar QA-005.
 - Ejecutar QA-006 (rediseño del frontal) en navegador contra Supabase real.
 - Ejecutar QA-007 (sesión caducada) contra Supabase real.
+- Aplicar `script-012.sql`, desplegar `tasks-create`, `tasks-update`, `tasks-completion-list`, `tasks-completion-resolve` y las que calculan scoring con `_shared/configuration.ts`, y ejecutar QA-008.
