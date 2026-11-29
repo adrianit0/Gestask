@@ -197,12 +197,12 @@ Aplica a las tareas en `pr_status = Need to Impute`.
 El panel `Pendientes de imputar` muestra el botón `Copiar para Jira (N)`, que copia al portapapeles una línea por tarea para pegarlas de una vez:
 
 ```text
-ATSI0943-2500 3h 30m 08/oct/26 08:00 AM
-ATSI0943-2501 4h 09/oct/26 08:00 AM
+ATSI0943-2500 3h 30m 08/oct/26
+ATSI0943-2501 4h 09/oct/26
 ```
 
 Reglas:
-- Cada línea es el ticket seguido de `Hora Jira`, por lo que usa las horas a imputar sin revisar.
+- Cada línea es el ticket seguido de `Hora Jira` sin la hora (`08:00 AM`), por lo que usa las horas a imputar sin revisar y `finished_date`. La extensión de Jira aplica `08:00 AM` a las líneas sin hora.
 - Incluye todas las tareas pendientes de imputar, con independencia de la selección de la tabla, ordenadas por fecha de finalización ascendente.
 - Las tareas sin ticket, sin `finished_date` o sin horas no se copian; si hay alguna, el panel indica cuántas.
 - Copiar no cambia el estado de ninguna tarea ni requiere abrir la tabla.

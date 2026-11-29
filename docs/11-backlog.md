@@ -570,3 +570,11 @@
   - **Archivos**: Navegador + Supabase, `docs/06-configuration.md`
   - **Criterio de aceptación**: La tarea `Call` se guarda con el ticket de llamada, se crea directamente en `Done` / `Need to Impute` con la fecha de finalización elegida, aparece en `Completar tareas` hasta imputarla y el contador `project-ticket-order` no se incrementa.
   - **Dependencias**: FE-026.
+
+- **FE-027**
+  - **Estado**: Hecho
+  - **Área**: Frontend
+  - **Descripción**: `Copiar para Jira` copia las líneas sin la hora (`TICKET-01 1h 03/nov/26`). La extensión de Jira (fuera del repositorio) admite la hora como opcional y usa `08:00 AM` por defecto.
+  - **Archivos**: `src/pages/CompletionTasksPage.js`, `Plugin Jira/jira-format.js`
+  - **Criterio de aceptación**: Con una tarea de 1 h y `finished_date = 2026-11-03`, el botón copia `TICKET-01 1h 03/nov/26`. El popup `Hora Jira` sigue mostrando `1h 03/nov/26 08:00 AM`. La extensión acepta ambas líneas en `Varias tareas` y registra las 08:00 cuando no hay hora.
+  - **Dependencias**: FE-022.

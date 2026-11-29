@@ -76,7 +76,7 @@
 - Si `ticket_type = Task`, no se requiere PR ni despliegue; al finalizar pasa a `Need to Impute` y su estado final será `Imputed` tras confirmar la imputación.
 - En `Completar tareas`, una tarea `Bug` o `Feature` con `pr_status = Need PR` debe mostrar la acción `Resolver`; al confirmar, puede guardar opcionalmente un enlace al PR y, si es `Feature`, tambien test cases opcionales; despues debe pasar a `Need to Impute`.
 - En `Completar tareas`, una tarea con `pr_status = Need to Impute` debe mostrar la acción `Resolver`; al confirmar, debe pedir fecha de imputación editable (`imputed_date`) con valor inicial igual a `finished_date`, mostrar ticket, título, fecha de resolución, horas a imputar y una línea `Hora Jira` copiable al portapapeles, y despues pasar a `Imputed`.
-- En `Completar tareas`, si hay tareas con `pr_status = Need to Impute`, un botón `Copiar para Jira` debe copiar al portapapeles una línea `TICKET HORA_JIRA` por tarea (por ejemplo `ATSI0943-2500 3h 30m 08/oct/26 08:00 AM`), usando las horas a imputar sin revisar.
+- En `Completar tareas`, si hay tareas con `pr_status = Need to Impute`, un botón `Copiar para Jira` debe copiar al portapapeles una línea `TICKET HORAS FECHA` por tarea (por ejemplo `ATSI0943-2500 3h 30m 08/oct/26`, sin hora), usando las horas a imputar sin revisar.
 - En `Completar tareas`, una tarea `Bug` o `Feature` con `pr_status = Imputed` debe mostrar la acción `Resolver`; al confirmar el cierre externo de la tarea, debe pasar a `Deployed`.
 - Una tarea `Task` finaliza su workflow en `Imputed`; no debe ofrecer paso de despliegue ni cierre posterior.
 - Una tarea `Call` sigue el mismo workflow que `Task` (sin PR ni despliegue).

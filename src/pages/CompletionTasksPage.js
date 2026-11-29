@@ -108,7 +108,7 @@ function BulkImputationPanel(tasks, minutesPerEffortPoint, differenceRatio, { op
 
 function jiraImputationLine({ task, hoursToImpute }) {
   const ticket = String(task.ticket ?? "").trim();
-  const jiraTime = hoursToImpute > 0 ? formatJiraTime(hoursToImpute, task.finished_date) : "";
+  const jiraTime = hoursToImpute > 0 ? formatJiraTime(hoursToImpute, task.finished_date, { withTime: false }) : "";
   return ticket && jiraTime ? `${ticket} ${jiraTime}` : "";
 }
 
@@ -384,10 +384,11 @@ function toIsoDate(value) {
   return match ? match[1] : "";
 }
 
-function formatJiraTime(hours, date) {
+function formatJiraTime(hours, date, { withTime = true } = {}) {
   const [, year, month, day] = String(date ?? "").match(/^\d{2}(\d{2})-(\d{2})-(\d{2})/) ?? [];
   if (!year) return "";
-  return `${formatHoursAndMinutes(hours)} ${day}/${JIRA_MONTHS[Number(month) - 1]}/${year} ${JIRA_DEFAULT_TIME}`;
+  const jiraDate = `${day}/${JIRA_MONTHS[Number(month) - 1]}/${year}`;
+  return `${formatHoursAndMinutes(hours)} ${withTime ? `${jiraDate} ${JIRA_DEFAULT_TIME}` : jiraDate}`;
 }
 
 function formatHoursAndMinutes(hours, { roundMinutesToNearest = 1 } = {}) {
